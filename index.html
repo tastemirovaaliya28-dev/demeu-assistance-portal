@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Демеу - учет заявок</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Основная навигация">
+        <div class="brand">
+          <div class="brand-logo">
+            <img src="logo-kazahtelekom.png" alt="Казахтелеком" />
+          </div>
+          <div>
+            <strong>Демеу</strong>
+            <span>Материальная помощь</span>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-view="dashboard">
+            <span>Обзор</span>
+          </button>
+          <button class="nav-item" data-view="create">
+            <span>Новая заявка</span>
+          </button>
+          <button class="nav-item" data-view="registry">
+            <span>Реестр заявок</span>
+          </button>
+          <button class="nav-item" data-view="reports">
+            <span>Отчеты</span>
+          </button>
+          <button class="nav-item" data-view="audit">
+            <span>Журнал действий</span>
+          </button>
+        </nav>
+
+        <div class="role-switch">
+          <label for="roleSelect">Роль</label>
+          <select id="roleSelect">
+            <option value="employee">Работник</option>
+            <option value="admin" selected>Администратор</option>
+            <option value="commission">Член комиссии</option>
+          </select>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Информационная система</p>
+            <h1 id="pageTitle">Обзор программы</h1>
+          </div>
+          <div class="top-actions">
+            <div class="search">
+              <span aria-hidden="true">⌕</span>
+              <input id="globalSearch" type="search" placeholder="Поиск по ФИО, номеру, статусу" />
+            </div>
+            <button class="icon-button" id="notifyButton" title="Уведомления" aria-label="Уведомления">◐</button>
+            <div class="user-pill">
+              <span>А</span>
+              <div>
+                <strong id="userName">Администратор</strong>
+                <small id="userRole">Полный доступ</small>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section id="dashboard" class="view active">
+          <div class="stats-grid">
+            <article class="stat">
+              <span>Новые заявки</span>
+              <strong id="newCount">0</strong>
+              <small>ожидают первичной проверки</small>
+            </article>
+            <article class="stat">
+              <span>Рассмотрено</span>
+              <strong id="reviewedCount">0</strong>
+              <small>одобрено или отклонено</small>
+            </article>
+            <article class="stat">
+              <span>К выплате</span>
+              <strong id="totalPay">0 ₸</strong>
+              <small>по подтвержденным решениям</small>
+            </article>
+            <article class="stat">
+              <span>Требуют доработки</span>
+              <strong id="revisionCount">0</strong>
+              <small>возвращены работникам</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Заявки по филиалам</h2>
+              </div>
+              <div id="branchBars" class="bars"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Категории помощи</h2>
+              </div>
+              <div id="categoryBars" class="bars"></div>
+            </section>
+            <section class="panel wide">
+              <div class="panel-head">
+                <h2>Последние изменения</h2>
+                <button class="text-button" data-view-link="audit">Открыть журнал</button>
+              </div>
+              <div id="recentAudit" class="activity-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="create" class="view">
+          <form id="requestForm" class="form-layout">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Основные сведения</h2>
+              </div>
+              <div class="form-grid">
+                <label>Табельный номер<input name="employeeId" required value="18420" /></label>
+                <label>ФИО<input name="fullName" required value="Иванов Иван Иванович" /></label>
+                <label>Должность<input name="position" required value="Инженер" /></label>
+                <label>Подразделение<input name="department" required value="Служба эксплуатации" /></label>
+                <label>Дислокация<input name="branch" required value="Алматы" /></label>
+                <label>Стаж работы<input name="experience" required value="6 лет" /></label>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Заявка</h2>
+              </div>
+              <div class="form-grid">
+                <label>Категория
+                  <select name="category" required>
+                    <option>Лечение</option>
+                    <option>Рождение ребенка</option>
+                    <option>Смерть близкого родственника</option>
+                    <option>Чрезвычайная ситуация</option>
+                    <option>Иные случаи</option>
+                  </select>
+                </label>
+                <label>Сумма расходов<input name="claimedAmount" type="number" min="0" step="1000" required value="320000" /></label>
+                <label class="full">Краткое описание расходов<input name="expenseDescription" required value="Оплата медицинских услуг и лекарств" /></label>
+                <label class="full">Описание<textarea name="description" rows="4" required>Прошу рассмотреть возможность оказания материальной помощи по программе Демеу.</textarea></label>
+              </div>
+              <div class="scan-upload">
+                <div>
+                  <h3>Скан-копии документов</h3>
+                  <p>Прикрепите служебную записку, подтверждающие документы, чеки или дополнительные файлы.</p>
+                  <small>Форматы: PDF, DOCX, XLSX, JPG, PNG. Можно выбрать несколько файлов.</small>
+                </div>
+                <label class="upload-box" for="scanDocuments">
+                  <span>Выбрать скан-копии</span>
+                  <input id="scanDocuments" name="documents" type="file" multiple accept=".pdf,.docx,.xlsx,.jpg,.jpeg,.png" />
+                </label>
+                <div id="filePreview" class="file-preview" aria-live="polite">
+                  <span>Файлы пока не выбраны</span>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="secondary" id="saveDraft">Сохранить черновик</button>
+                <button type="submit">Отправить заявку</button>
+              </div>
+            </section>
+          </form>
+        </section>
+
+        <section id="registry" class="view">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Реестр заявок</h2>
+              <div class="actions">
+                <button class="secondary" id="resetFilters">Сбросить</button>
+                <button id="exportButton">Экспорт в Excel</button>
+              </div>
+            </div>
+            <div class="filters">
+              <label>Филиал<select id="branchFilter"><option value="">Все</option></select></label>
+              <label>Подразделение<select id="departmentFilter"><option value="">Все</option></select></label>
+              <label>Категория<select id="categoryFilter"><option value="">Все</option></select></label>
+              <label>Статус<select id="statusFilter"><option value="">Все</option></select></label>
+              <label>Год<select id="yearFilter"><option value="">Все</option></select></label>
+              <label>Месяц<select id="monthFilter"><option value="">Все</option></select></label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>№</th>
+                    <th>Номер заявки</th>
+                    <th>Дата подачи</th>
+                    <th>Табельный</th>
+                    <th>ФИО</th>
+                    <th>Подразделение</th>
+                    <th>Дислокация</th>
+                    <th>Категория</th>
+                    <th>Расходы</th>
+                    <th>К выплате</th>
+                    <th>Статус</th>
+                    <th>Решение</th>
+                  </tr>
+                </thead>
+                <tbody id="requestRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section id="reports" class="view">
+          <div class="reports-grid">
+            <section class="panel">
+              <div class="panel-head"><h2>Сводка выплат</h2></div>
+              <div id="monthlyReport" class="report-list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head"><h2>Контроль требований</h2></div>
+              <ul class="check-list">
+                <li>Авторизация и разграничение прав доступа</li>
+                <li>Хранение истории изменений без удаления</li>
+                <li>Уведомления при изменении статуса</li>
+                <li>Экспорт выбранного реестра</li>
+                <li>Отчеты по филиалам, категориям и месяцам</li>
+              </ul>
+            </section>
+          </div>
+        </section>
+
+        <section id="audit" class="view">
+          <section class="panel">
+            <div class="panel-head"><h2>Журнал действий</h2></div>
+            <div id="auditRows" class="activity-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="requestDialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Карточка заявки</p>
+          <h2 id="dialogTitle"></h2>
+        </div>
+        <button class="icon-button" id="closeDialog" aria-label="Закрыть">×</button>
+      </div>
+      <div id="dialogBody"></div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
